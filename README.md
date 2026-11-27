@@ -342,7 +342,7 @@ ni estimar pronosticos o riesgos clinicos individuales.
 - Rama: main.
 - Archivo principal: AE4/app.py.
 - Plataforma: Streamlit Community Cloud.
-- Aplicacion publica: pendiente de despliegue.
+- Aplicacion publica: [Abrir proyecto en Streamlit](https://proyecto-integrador-iii-pablo-gomez.streamlit.app).
 - Informe PDF definitivo: pendiente de incorporacion.
 
 <!-- FIN_AE4_2026 -->

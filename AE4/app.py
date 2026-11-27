@@ -135,12 +135,16 @@ st.caption(ADVERTENCIA)
 # BLOQUE 5. Función pequeña para descargar resultados comprobados.
 # Cómo se lee: declaramos un botón reutilizable que transforma la tabla a CSV.
 # Para qué sirve: facilita al docente revisar los mismos números de la aplicación.
-def descargar(tabla: pd.DataFrame, nombre: str) -> None:
+def descargar(
+    tabla: pd.DataFrame,
+    nombre: str,
+    etiqueta: str = "Descargar la tabla de esta pregunta (CSV)",
+) -> None:
     # Cómo se lee: escribimos el DataFrame en CSV sin su índice interno.
     # Para qué sirve: mantiene la estructura original y las etiquetas legibles.
     contenido = tabla.to_csv(index=False).encode("utf-8-sig")
     st.download_button(
-        "Descargar la tabla de esta pregunta (CSV)",
+        etiqueta,
         data=contenido,
         file_name=nombre,
         mime="text/csv",
@@ -208,11 +212,20 @@ elif pagina == "P1 · Desenlace registrado":
     fig = px.bar(
         tablas["estado"], x="estado_seguimiento", y="registros",
         color="estado_seguimiento", color_discrete_map=COLORES,
-        text="registros", title="Registros según el desenlace documentado",
+        text="registros", custom_data=["porcentaje"],
+        title="Registros según el desenlace documentado",
         labels={"estado_seguimiento": "Estado durante el seguimiento", "registros": "Número de registros"},
     )
     fig.update_layout(showlegend=False, yaxis_range=[0, 230])
-    fig.update_traces(textposition="outside", hovertemplate="%{x}<br>%{y} registros<extra></extra>")
+    # Cómo se lee: mostrar el conteo y el porcentaje de cada barra.
+    # Para qué sirve: conocer ambos valores sin utilizar el cursor.
+    fig.update_traces(
+        texttemplate="%{y:.0f} (%{customdata[0]:.2f} %)",
+        textposition="outside",
+        textfont_size=14,
+        cliponaxis=False,
+        hovertemplate="%{x}<br>%{y} registros<br>%{customdata[0]:.2f} %<extra></extra>",
+    )
     st.plotly_chart(fig, use_container_width=True)
     st.success("**Respuesta:** 203 de 299 registros (67,89 %) no documentan muerte; 96 (32,11 %) sí la registran.")
     st.write("**Utilidad:** dimensiona los grupos que se comparan en las demás preguntas. **Limitación:** esta distribución no es una tasa poblacional ni considera tiempos de seguimiento uniformes.")
@@ -241,7 +254,14 @@ elif pagina == "P2 · Variables cuantitativas":
         labels={"estado_seguimiento": "Estado durante el seguimiento", "mediana": f"Mediana ({unidad})"},
     )
     fig.update_layout(showlegend=False, yaxis_rangemode="tozero")
-    fig.update_traces(textposition="outside")
+    # Cómo se lee: presentar la mediana con dos decimales y su unidad.
+    # Para qué sirve: interpretar cada variable en su escala original.
+    fig.update_traces(
+        texttemplate="%{text:,.2f} " + unidad,
+        textposition="outside",
+        textfont_size=14,
+        cliponaxis=False,
+    )
     st.plotly_chart(fig, use_container_width=True)
     columnas = ["estado_seguimiento", "n", "media", "mediana", "desviacion_estandar", "q1", "q3", "minimo", "maximo"]
     st.dataframe(elegida[columnas], hide_index=True, use_container_width=True)
@@ -265,12 +285,28 @@ elif pagina == "P3 · Indicadores binarios":
     # Para qué sirve: los nombres clínicos largos permanecen legibles en la exposición.
     fig = px.bar(
         datos, y="indicador", x="porcentaje_en_grupo", orientation="h",
+        text="porcentaje_en_grupo",
         color="estado_seguimiento", barmode="group", color_discrete_map=COLORES,
         labels={"indicador": "Indicador registrado", "porcentaje_en_grupo": "Porcentaje dentro del grupo (%)", "estado_seguimiento": "Estado"},
         title="Indicadores binarios registrados: comparación dentro de cada estado",
         hover_data=["registros_con_indicador_1", "n_grupo"],
     )
-    fig.update_layout(xaxis_range=[0, 100], legend_title_text="Estado", height=480)
+    # Cómo se lee: configurar el eje porcentual entre cero y cien.
+    # Para qué sirve: comparar las condiciones bajo la misma escala.
+    fig.update_layout(
+        xaxis_range=[0, 100],
+        legend_title_text="Estado",
+        height=550,
+    )
+
+    # Cómo se lee: mostrar cada porcentaje al final de su barra.
+    # Para qué sirve: facilitar la lectura durante la sustentación.
+    fig.update_traces(
+        texttemplate="%{text:.2f} %",
+        textposition="outside",
+        textfont_size=13,
+        cliponaxis=False,
+    )
     st.plotly_chart(fig, use_container_width=True)
     st.dataframe(
         datos[["indicador", "estado_seguimiento", "registros_con_indicador_1", "n_grupo", "porcentaje_en_grupo"]],
@@ -300,7 +336,14 @@ elif pagina == "P4 · Grupos de edad":
         hover_data=["muertes_registradas", "total_registros"],
     )
     fig.update_layout(showlegend=False, yaxis_range=[0, 100])
-    fig.update_traces(texttemplate="%{text:.2f} %", textposition="outside")
+    # Cómo se lee: mostrar el porcentaje encima de cada barra.
+    # Para qué sirve: mantener visibles las diferencias entre grupos.
+    fig.update_traces(
+        texttemplate="%{text:.2f} %",
+        textposition="outside",
+        textfont_size=14,
+        cliponaxis=False,
+    )
     st.plotly_chart(fig, use_container_width=True)
     st.dataframe(datos.drop(columns="porcentaje_calculado"), hide_index=True, use_container_width=True)
     st.success(
@@ -327,7 +370,14 @@ elif pagina == "P5 · Condiciones registradas":
         hover_data=["muertes_registradas", "total_registros"],
     )
     fig.update_layout(showlegend=False, yaxis_range=[0, 100])
-    fig.update_traces(texttemplate="%{text:.2f} %", textposition="outside")
+    # Cómo se lee: mostrar el porcentaje encima de cada barra.
+    # Para qué sirve: mantener visibles las diferencias entre grupos.
+    fig.update_traces(
+        texttemplate="%{text:.2f} %",
+        textposition="outside",
+        textfont_size=14,
+        cliponaxis=False,
+    )
     st.plotly_chart(fig, use_container_width=True)
     st.dataframe(datos.drop(columns="porcentaje_calculado"), hide_index=True, use_container_width=True)
     st.success(
@@ -382,8 +432,22 @@ else:
     # Para qué sirve: facilita auditar la procedencia y reproducir todo el trabajo.
     st.caption(f"Carpeta de resultados cargada: {carpeta_datos}")
     st.markdown("#### Descargas independientes de las cinco preguntas")
+    # Identificamos cada pregunta con un nombre comprensible.
+    nombres_descarga = {
+        "estado": "P1 - Desenlace registrado",
+        "cuantitativas": "P2 - Variables cuantitativas",
+        "binarias": "P3 - Indicadores binarios",
+        "edad": "P4 - Grupos de edad",
+        "condiciones": "P5 - Condiciones registradas",
+    }
+
+    # Recorremos las tablas y generamos su botón correspondiente.
     for clave, tabla in tablas.items():
-        descargar(tabla, f"AE4_{clave}.csv")
+        descargar(
+            tabla,
+            f"AE4_{clave}.csv",
+            f"Descargar {nombres_descarga[clave]} (CSV)",
+        )
     st.markdown(
         "**Referencias principales:** UCI Heart Failure Clinical Records; "
         "Hugging Face `mstz/heart_failure`; Chicco y Jurman (2020). "
