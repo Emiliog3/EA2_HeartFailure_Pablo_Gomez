@@ -1,0 +1,8 @@
+# Entornos y cachés locales (nunca publicar en GitHub)
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+.DS_Store
+*.log

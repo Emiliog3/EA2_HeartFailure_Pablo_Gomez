@@ -1,0 +1,4 @@
+# Despliegue de Streamlit Community Cloud: solo librerías de la aplicación.
+streamlit>=1.37,<2
+pandas>=2.2,<3
+plotly>=5.22,<7
