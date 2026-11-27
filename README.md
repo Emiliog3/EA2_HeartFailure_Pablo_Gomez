@@ -1,4 +1,4 @@
-﻿# EA2 – Ideación, diseño y documentación de la necesidad
+# EA2 – Ideación, diseño y documentación de la necesidad
 
 **Proyecto Integrador III – Analítica de Datos**  
 **Estudiante:** Pablo Emilio Gómez Gómez  
@@ -252,3 +252,97 @@ y reglas de cálculo para mantener coherencia entre
 notebook, visualizaciones e informe final.
 
 <!-- FIN_AE3_2026 -->
+
+
+<!-- INICIO_AE4_2026 -->
+
+---
+
+## AE4 - Metricas y visualizacion de datos
+
+La cuarta actividad continua el analisis descriptivo de
+registros de pacientes con insuficiencia cardiaca.
+
+La aplicacion de Streamlit utiliza las cinco tablas
+preparadas durante AE3 y conserva la fuente original.
+
+### Fuente y estructura de los datos
+
+- Hugging Face: mstz/heart_failure.
+- Configuracion: death.
+- Particion: train.
+- Registros analizados: 299.
+- Variables originales: 13.
+- Variables despues de AE3: 19.
+- Sin muerte registrada: 203 (67,89 %).
+- Con muerte registrada: 96 (32,11 %).
+
+### Preguntas de analisis
+
+1. Distribucion del desenlace registrado.
+2. Comparacion de variables cuantitativas.
+3. Distribucion de indicadores binarios.
+4. Proporcion observada por grupos de edad.
+5. Proporcion observada por condiciones registradas.
+
+Cada pregunta presenta metricas, graficos, interpretacion,
+utilidad y limitaciones.
+
+### Organizacion de los archivos
+
+| Ruta | Contenido |
+|---|---|
+| AE4/app.py | Aplicacion Streamlit |
+| AE4/src/ | Carga de datos y calculo de metricas |
+| AE4/datos/ | Tablas de resultados de AE3 |
+| AE4/tests/ | Pruebas automatizadas |
+| AE4/requirements.txt | Dependencias de ejecucion |
+| AE4/requirements-dev.txt | Dependencias de desarrollo |
+
+### Reproduccion del proyecto
+
+El entorno utilizado para validar esta entrega es Python 3.13.
+
+Instalar las dependencias desde la raiz del repositorio:
+
+    python -m pip install -r AE4/requirements-dev.txt
+
+Ejecutar las pruebas:
+
+    cd AE4
+    python -m pytest tests -v
+
+Regresar a la raiz del repositorio:
+
+    cd ..
+
+Iniciar Streamlit:
+
+    python -m streamlit run AE4/app.py
+
+Direccion local: http://localhost:8501
+
+### Calidad y trazabilidad
+
+La aplicacion utiliza las tablas historicas de AE3.
+La carpeta AE4/datos contiene sus copias de respaldo.
+
+Las pruebas comprueban los conteos, denominadores,
+proporciones y consistencia de los grupos analizados.
+
+### Alcance
+
+El ejercicio tiene caracter descriptivo y academico.
+No permite establecer causalidad, realizar diagnosticos
+ni estimar pronosticos o riesgos clinicos individuales.
+
+### Despliegue
+
+- Repositorio: Emiliog3/EA2_HeartFailure_Pablo_Gomez.
+- Rama: main.
+- Archivo principal: AE4/app.py.
+- Plataforma: Streamlit Community Cloud.
+- Aplicacion publica: pendiente de despliegue.
+- Informe PDF definitivo: pendiente de incorporacion.
+
+<!-- FIN_AE4_2026 -->

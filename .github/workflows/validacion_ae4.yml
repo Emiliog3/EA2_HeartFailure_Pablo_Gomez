@@ -1,0 +1,62 @@
+name: Validacion AE4 - Streamlit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'AE4/**'
+      - '.github/workflows/validacion_ae4.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Recuperamos los archivos publicados.
+      - name: Obtener repositorio
+        uses: actions/checkout@v4
+
+      # Preparamos la version de Python utilizada en Windows.
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            AE4/requirements.txt
+            AE4/requirements-dev.txt
+
+      # Instalamos las dependencias en el servidor de GitHub.
+      - name: Instalar dependencias
+        run: python -m pip install -r AE4/requirements-dev.txt
+
+      # Comprobamos la sintaxis de los programas.
+      - name: Validar sintaxis
+        run: python -m compileall -q AE4/app.py AE4/src AE4/tests
+
+      # Ejecutamos las pruebas del proyecto.
+      - name: Ejecutar pruebas
+        working-directory: AE4
+        run: python -m pytest tests -v
+
+      # Comprobamos que el servidor Streamlit responde.
+      - name: Validar servidor Streamlit
+        shell: bash
+        run: |
+          python -m streamlit run AE4/app.py --server.headless true --server.port 8501 > /tmp/ae4.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          for intento in {1..35}; do
+            if curl -fsS http://127.0.0.1:8501/_stcore/health; then
+              echo "Servidor disponible."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/ae4.log
+          exit 1
